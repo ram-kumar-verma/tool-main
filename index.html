@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Project Hub</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --near-black: #0e0f0c;
+            --wise-green: #9fe870;
+            --dark-green: #163300;
+            --off-white: #ffffff;
+            --warm-dark: #454745;
+            --gray: #868685;
+            --danger-red: #d03238;
+            --ring-shadow: rgba(14, 15, 12, 0.12) 0px 0px 0px 1px;
+            --inset-focus: rgb(134, 134, 133) 0px 0px 0px 2px inset;
+            
+            /* Spacing */
+            --space-2: 8px;
+            --space-3: 16px;
+            --space-4: 24px;
+            --space-5: 32px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-feature-settings: "calt" 1;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--near-black);
+            font-family: 'Inter', Helvetica, Arial, sans-serif;
+            font-weight: 600;
+            line-height: 1.44;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Typography */
+        .display-mega {
+            font-weight: 900;
+            font-size: clamp(64px, 12vw, 126px);
+            line-height: 0.85;
+            letter-spacing: normal;
+            margin-bottom: var(--space-4);
+        }
+        
+        .display-hero {
+            font-weight: 900;
+            font-size: clamp(48px, 10vw, 96px);
+            line-height: 0.85;
+            margin-bottom: var(--space-3);
+            word-break: break-word;
+        }
+
+        .section-heading {
+            font-weight: 900;
+            font-size: 40px;
+            line-height: 0.85;
+        }
+
+        .card-title {
+            font-size: 26px;
+            font-weight: 600;
+            line-height: 1.23;
+            letter-spacing: -0.39px;
+            margin-bottom: var(--space-2);
+        }
+
+        .body-text { font-weight: 400; font-size: 18px; color: var(--warm-dark); }
+        .caption { font-size: 14px; font-weight: 600; color: var(--gray); }
+
+        /* Buttons */
+        button, .btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        button:hover, .btn:hover { transform: scale(1.05); }
+        button:active, .btn:active { transform: scale(0.95); }
+        button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: none;
+            box-shadow: var(--inset-focus);
+        }
+
+        .btn-primary { background: var(--wise-green); color: var(--dark-green); padding: 12px 24px; }
+        .btn-secondary { background: rgba(22, 51, 0, 0.08); color: var(--near-black); padding: 12px 24px; }
+        .btn-danger { background: var(--danger-red); color: white; padding: 8px 16px; font-size: 14px; }
+
+        /* Layout & Views */
+        .app-container { padding: var(--space-4); max-width: 1440px; margin: 0 auto; min-height: 100vh; }
+        .view { display: none; animation: fadeIn 0.3s ease; }
+        .view.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Header / Top Bar */
+        header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-5); flex-wrap: wrap; gap: var(--space-3); }
+        .header-actions { display: flex; gap: var(--space-2); }
+
+        /* Cards & Grid */
+        .project-grid { display: grid; gap: var(--space-3); transition: all 0.3s ease; }
+        .project-grid.grid-view { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+        .project-grid.list-view { grid-template-columns: 1fr; }
+
+        .card {
+            border-radius: 30px;
+            box-shadow: var(--ring-shadow);
+            padding: var(--space-4);
+            background: #ffffff;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: scale(1.02); }
+        .card:focus-visible { transform: scale(1.02); }
+        .card-footer { margin-top: auto; padding-top: var(--space-3); display: flex; gap: var(--space-2); }
+
+        /* Forms */
+        .form-group { margin-bottom: var(--space-4); }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 18px; }
+        input, textarea {
+            width: 100%; padding: 16px; border-radius: 10px; border: none;
+            box-shadow: var(--ring-shadow); font-family: 'Inter', sans-serif;
+            font-size: 18px; font-weight: 400; background: var(--off-white);
+            color: var(--near-black); transition: box-shadow 0.2s ease;
+        }
+        input:focus, textarea:focus { box-shadow: var(--inset-focus); }
+        textarea { resize: vertical; min-height: 150px; }
+
+        /* Detail View Specifics */
+        .detail-links { display: flex; gap: var(--space-3); margin-bottom: var(--space-5); flex-wrap: wrap; }
+        .detail-content pre {
+            background: rgba(22, 51, 0, 0.03); padding: var(--space-4);
+            border-radius: 16px; box-shadow: var(--ring-shadow);
+            white-space: pre-wrap; word-break: break-all;
+            font-family: monospace; font-size: 16px; font-weight: 400;
+        }
+        .top-nav { margin-bottom: var(--space-4); }
+
+        /* Utilities */
+        .empty-state { text-align: center; padding: 64px 20px; color: var(--gray); font-size: 22px; }
+        .tag { background: rgba(22, 51, 0, 0.08); padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <section id="view-list" class="view active">
+            <header>
+                <div>
+                    <h1 class="display-mega">Projects</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-secondary" id="toggle-layout-btn" onclick="toggleLayout()">List</button>
+                    <button class="btn-primary" onclick="openForm()">New Project</button>
+                </div>
+            </header>
+            <main>
+                <div id="projects-container" class="project-grid grid-view">
+                    </div>
+            </main>
+        </section>
+
+        <section id="view-form" class="view">
+            <nav class="top-nav">
+                <button class="btn-secondary" onclick="switchView('view-list')">← Back (Esc)</button>
+            </nav>
+            <h1 class="display-hero" id="form-title">New Project</h1>
+            
+            <form id="project-form" onsubmit="saveProject(event)">
+                <input type="hidden" id="project-id">
+                
+                <div class="form-group">
+                    <label for="project-name">Project Name</label>
+                    <input type="text" id="project-name" required autocomplete="off">
+                </div>
+                
+                <div class="form-group">
+                    <label for="project-web">Web Link</label>
+                    <input type="url" id="project-web" placeholder="https://...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="project-git">GitHub Link</label>
+                    <input type="url" id="project-git" placeholder="https://github.com/...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="project-keys">Keys, Tokens, & Notes</label>
+                    <textarea id="project-keys" placeholder="Store your API keys or setup notes here..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 16px; margin-top: 32px;">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Save Project</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="view-detail" class="view">
+            <nav class="top-nav" style="display: flex; justify-content: space-between;">
+                <button class="btn-secondary" onclick="switchView('view-list')">← Back (Esc)</button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-secondary" onclick="editCurrentProject()">Edit</button>
+                    <button class="btn-danger" onclick="deleteCurrentProject()">Delete</button>
+                </div>
+            </nav>
+            
+            <h1 class="display-hero" id="detail-title">Project Title</h1>
+            
+            <div class="detail-links" id="detail-links-container">
+                </div>
+
+            <div class="detail-content">
+                <h2 class="card-title" style="margin-bottom: 16px;">Notes & Keys</h2>
+                <pre id="detail-keys"></pre>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // State
+        let projects = JSON.parse(localStorage.getItem('wise_project_hub')) || [];
+        let currentProjectId = null;
+        let isGridView = true;
+
+        // View Management
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Global Keyboard Shortcut (Physical Keyboard Support)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const activeView = document.querySelector('.view.active').id;
+                if (activeView !== 'view-list') {
+                    switchView('view-list');
+                }
+            }
+        });
+
+        // Layout Toggle
+        function toggleLayout() {
+            const container = document.getElementById('projects-container');
+            const btn = document.getElementById('toggle-layout-btn');
+            isGridView = !isGridView;
+            
+            if (isGridView) {
+                container.classList.remove('list-view');
+                container.classList.add('grid-view');
+                btn.innerText = 'List';
+            } else {
+                container.classList.remove('grid-view');
+                container.classList.add('list-view');
+                btn.innerText = 'Grid';
+            }
+        }
+
+        // CRUD Operations
+        function saveProject(e) {
+            e.preventDefault();
+            const id = document.getElementById('project-id').value;
+            const projectData = {
+                id: id || Date.now().toString(),
+                name: document.getElementById('project-name').value,
+                web: document.getElementById('project-web').value,
+                git: document.getElementById('project-git').value,
+                keys: document.getElementById('project-keys').value,
+            };
+
+            if (id) {
+                const index = projects.findIndex(p => p.id === id);
+                projects[index] = projectData;
+            } else {
+                projects.push(projectData);
+            }
+
+            localStorage.setItem('wise_project_hub', JSON.stringify(projects));
+            renderProjects();
+            
+            // If editing, return to detail view. If new, return to list.
+            if(id) {
+                openDetail(id);
+            } else {
+                switchView('view-list');
+            }
+        }
+
+        function deleteCurrentProject() {
+            if (confirm('Permanently delete this project?')) {
+                projects = projects.filter(p => p.id !== currentProjectId);
+                localStorage.setItem('wise_project_hub', JSON.stringify(projects));
+                renderProjects();
+                switchView('view-list');
+            }
+        }
+
+        // Navigation actions
+        function openForm(projectId = null) {
+            const form = document.getElementById('project-form');
+            form.reset();
+            
+            if (projectId) {
+                const project = projects.find(p => p.id === projectId);
+                document.getElementById('project-id').value = project.id;
+                document.getElementById('project-name').value = project.name;
+                document.getElementById('project-web').value = project.web;
+                document.getElementById('project-git').value = project.git;
+                document.getElementById('project-keys').value = project.keys;
+                document.getElementById('form-title').innerText = 'Edit Project';
+            } else {
+                document.getElementById('project-id').value = '';
+                document.getElementById('form-title').innerText = 'New Project';
+            }
+            
+            switchView('view-form');
+            // Auto focus for keyboard users
+            setTimeout(() => document.getElementById('project-name').focus(), 100);
+        }
+
+        function editCurrentProject() {
+            openForm(currentProjectId);
+        }
+
+        function openDetail(id) {
+            currentProjectId = id;
+            const project = projects.find(p => p.id === id);
+            
+            document.getElementById('detail-title').innerText = project.name;
+            
+            const linksContainer = document.getElementById('detail-links-container');
+            linksContainer.innerHTML = '';
+            
+            if (project.web) {
+                linksContainer.innerHTML += `<a href="${project.web}" target="_blank" class="btn btn-primary">Open Web Link</a>`;
+            }
+            if (project.git) {
+                linksContainer.innerHTML += `<a href="${project.git}" target="_blank" class="btn btn-secondary">GitHub Repo</a>`;
+            }
+
+            const keysEl = document.getElementById('detail-keys');
+            if(project.keys.trim() !== "") {
+                keysEl.innerText = project.keys;
+                keysEl.style.display = 'block';
+            } else {
+                keysEl.style.display = 'none';
+            }
+            
+            switchView('view-detail');
+        }
+
+        // Render List
+        function renderProjects() {
+            const container = document.getElementById('projects-container');
+            container.innerHTML = '';
+            
+            if (projects.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1;" class="empty-state">
+                        <p>No projects created yet.</p>
+                    </div>`;
+                return;
+            }
+
+            projects.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.tabIndex = 0; // Make focusable for keyboard
+                card.onclick = () => openDetail(project.id);
+                card.onkeydown = (e) => { if(e.key === 'Enter') openDetail(project.id); };
+                
+                let tags = '';
+                if(project.web) tags += '<span class="tag">Web</span> ';
+                if(project.git) tags += '<span class="tag">Git</span> ';
+
+                card.innerHTML = `
+                    <h3 class="card-title">${project.name}</h3>
+                    <div class="card-footer">
+                        ${tags || '<span class="tag">Draft</span>'}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Initialize
+        renderProjects();
+
+        // PWA Setup
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.error('SW sync failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
